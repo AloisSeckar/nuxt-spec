@@ -2,7 +2,8 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import {
-  createFileFromWebTemplate, pathExists, promptUser, showMessage, updateYamlFile,
+  createFileFromWebTemplate, pathExists, promptUser,
+  showMessage, showSuccess, updateYamlFile,
 } from 'elrh-cosca'
 import { isGitRepo, resolveDefaultBranch } from '../helpers/git.js'
 import { SPEC_URL, PLAYWRIGHT_VERSION } from '../helpers/constants.js'
@@ -32,7 +33,7 @@ function getDefaultBranch() {
   if (!/^[\w./+-]+$/.test(branch)) {
     throw new Error(`Default branch name '${branch}' (resolved from ${source}) contains unsupported characters.`)
   }
-  showMessage({ message: `[Nuxt Spec] Using '${branch}' as the default branch (resolved from ${source}).` })
+  showMessage(`[Nuxt Spec] Using '${branch}' as the default branch (resolved from ${source}).`)
   return branch
 }
 
@@ -43,18 +44,17 @@ function getDefaultBranch() {
  * @param {boolean} autoRun - Whether to run the scaffolding automatically without any prompts (defaults to false).
  */
 export async function specCi(host, autoRun = false) {
-  showMessage({ message: 'NUXT SPEC CI' })
-  showMessage({ message: `This CLI tool will help you scaffold CI test workflows for '${host}'.` })
-  showMessage({ message: 'Refer to the documentation for more information.', linesAfter: 2 })
+  showSuccess('NUXT SPEC CI')
 
   if (!SUPPORTED_CI_HOSTS.includes(host)) {
     throw new Error(`${host ? `Unsupported CI host '${host}'` : 'Missing CI host'}. Use one of: ${SUPPORTED_CI_HOSTS.join(', ')}`)
   }
 
+  showMessage(`This CLI tool will help you scaffold CI test workflows for '${host}'.\nRefer to the documentation for more information.`)
+
   const templates = CI_TEMPLATES[host]
 
   const isAutoRun = autoRun || await promptUser({ question: '[Nuxt Spec] Do you want to scaffold everything automatically (no more prompts)?' })
-  showMessage({ message: '' })
 
   let branch
   const created = []
@@ -106,13 +106,11 @@ export async function specCi(host, autoRun = false) {
   }
 
   // 4) inform user
-  showMessage({ message: '' })
-  showMessage({ message: 'NUXT SPEC CI COMPLETE', linesAfter: 2 })
+  showSuccess('NUXT SPEC CI COMPLETE')
   if (created.length > 0) {
-    showMessage({ message: 'Review the created files and complete the prerequisites described in their headers.' })
+    showMessage('Review the created files and complete the prerequisites described in their headers.')
   }
   if (branch) {
-    showMessage({ message: `Verify '${branch}' is the correct default branch.` })
-    showMessage({ message: `If not, run \`git remote set-head origin --auto\` and re-run this command, or adjust the files manually.` })
+    showMessage(`Verify '${branch}' is the correct default branch.\nIf not, run \`git remote set-head origin --auto\` and re-run this command, or adjust the files manually.`)
   }
 }

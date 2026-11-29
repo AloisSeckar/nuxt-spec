@@ -22,7 +22,7 @@
     "helpers"
   ],
   "dependencies": {
-    "elrh-cosca": "0.5.3"
+    "elrh-cosca": "0.6.0-alpha.2"
   },
   "packageManager": "pnpm@12.23.0"
 }

@@ -2,8 +2,8 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 import {
-  createFileFromWebTemplate, deletePath,
-  pathExists, promptUser, removeFromJsonFile, showMessage,
+  createFileFromWebTemplate, deletePath, pathExists,
+  promptUser, removeFromJsonFile, showError, showSuccess, showMessage,
   updateConfigFile, updateJsonFile, updateTextFile,
 } from 'elrh-cosca'
 import { CommandType, getCmd, runCmd } from '../helpers/commands.js'
@@ -16,12 +16,10 @@ import { SPEC_VERSION, SPEC_URL } from '../helpers/constants.js'
  * @param {string} [packageManager] - Package manager to be used (`npm`, `pnpm`, `yarn`, `bun` or `deno`).
  */
 export async function specSetup(autoRun = false, packageManager) {
-  showMessage({ message: 'NUXT SPEC SETUP' })
-  showMessage({ message: 'This CLI tool will help you include Nuxt Spec in your project.' })
-  showMessage({ message: 'Refer to the documentation for more information.', linesAfter: 2 })
+  showSuccess('NUXT SPEC SETUP')
+  showMessage('This CLI tool will help you include Nuxt Spec in your project.\nRefer to the documentation for more information.')
 
   const isAutoRun = autoRun || await promptUser({ question: '[Nuxt Spec] Do you want to set everything up automatically (no more prompts)?' })
-  showMessage({ message: '' })
 
   // 0) scaffold a new Nuxt project if the current directory is empty
   if (readdirSync(process.cwd()).length === 0) {
@@ -29,11 +27,11 @@ export async function specSetup(autoRun = false, packageManager) {
     const runCreateNuxt = isAutoRun || await promptUser({ question: `[Nuxt Spec] Current directory is empty. Do you want to scaffold a new Nuxt project via \`${createNuxtCmd}\` first?` })
     if (runCreateNuxt) {
       try {
-        showMessage({ message: `Running \`${createNuxtCmd}\`...` })
+        showMessage({ message: `Running \`${createNuxtCmd}\`...`, color: 'blue' })
         runCmd(createNuxtCmd)
       } catch (error) {
         // the following steps still create minimal 'package.json' and 'nuxt.config.ts' as a fallback
-        console.error(`[Nuxt Spec] Error running \`${createNuxtCmd}\`:\n`, error.message)
+        showError(`[Nuxt Spec] Error running \`${createNuxtCmd}\`:\n${error.message}`)
       }
     }
   }
@@ -50,7 +48,7 @@ export async function specSetup(autoRun = false, packageManager) {
         prompt: '[Nuxt Spec] No \'package.json\' found. This will create a default one for your project. Continue?',
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error creating \'package.json\':\n', error.message)
+      showError(`[Nuxt Spec] Error creating 'package.json':\n${error.message}`)
     }
   }
 
@@ -66,7 +64,7 @@ export async function specSetup(autoRun = false, packageManager) {
       prompt: `[Nuxt Spec] This will add 'nuxt-spec' dependency to your 'package.json'. Continue?`,
     })
   } catch (error) {
-    console.error(`[Nuxt Spec] Error adding 'nuxt-spec' dependency:\n`, error.message)
+    showError(`[Nuxt Spec] Error adding 'nuxt-spec' dependency:\n${error.message}`)
   }
 
   // remove now obsolete nuxt, vue and vue-router
@@ -75,32 +73,32 @@ export async function specSetup(autoRun = false, packageManager) {
     try {
       await removeFromJsonFile({ targetPath: 'package.json', jsonKey: 'dependencies.nuxt', force: true })
     } catch (error) {
-      console.error('[Nuxt Spec] Error removing \'nuxt\' dependency:\n', error.message)
+      showError(`[Nuxt Spec] Error removing 'nuxt' dependency:\n${error.message}`)
     }
     try {
       await removeFromJsonFile({ targetPath: 'package.json', jsonKey: 'dependencies.vue', force: true })
     } catch (error) {
-      console.error('[Nuxt Spec] Error removing \'vue\' dependency:\n', error.message)
+      showError(`[Nuxt Spec] Error removing 'vue' dependency:\n${error.message}`)
     }
     try {
       await removeFromJsonFile({ targetPath: 'package.json', jsonKey: 'dependencies.vue-router', force: true })
     } catch (error) {
-      console.error('[Nuxt Spec] Error removing \'vue-router\' dependency:\n', error.message)
+      showError(`[Nuxt Spec] Error removing 'vue-router' dependency:\n${error.message}`)
     }
     try {
       await removeFromJsonFile({ targetPath: 'package.json', jsonKey: 'devDependencies.nuxt', force: true })
     } catch (error) {
-      console.error('[Nuxt Spec] Error removing \'nuxt\' devDependency:\n', error.message)
+      showError(`[Nuxt Spec] Error removing 'nuxt' devDependency:\n${error.message}`)
     }
     try {
       await removeFromJsonFile({ targetPath: 'package.json', jsonKey: 'devDependencies.vue', force: true })
     } catch (error) {
-      console.error('[Nuxt Spec] Error removing \'vue\' devDependency:\n', error.message)
+      showError(`[Nuxt Spec] Error removing 'vue' devDependency:\n${error.message}`)
     }
     try {
       await removeFromJsonFile({ targetPath: 'package.json', jsonKey: 'devDependencies.vue-router', force: true })
     } catch (error) {
-      console.error('[Nuxt Spec] Error removing \'vue-router\' devDependency:\n', error.message)
+      showError(`[Nuxt Spec] Error removing 'vue-router' devDependency:\n${error.message}`)
     }
   }
 
@@ -121,7 +119,7 @@ export async function specSetup(autoRun = false, packageManager) {
         prompt: `[Nuxt Spec] No '${nuxtConfigFile}' found. This will create a default one for your project. Continue?`,
       })
     } catch (error) {
-      console.error(`[Nuxt Spec] Error creating '${nuxtConfigFile}':\n`, error.message)
+      showError(`[Nuxt Spec] Error creating '${nuxtConfigFile}':\n${error.message}`)
     }
   }
 
@@ -138,7 +136,7 @@ export async function specSetup(autoRun = false, packageManager) {
       prompt: `[Nuxt Spec] This will add 'nuxt-spec' module to your '${nuxtConfigFile}'. Continue?`,
     })
   } catch (error) {
-    console.error(`[Nuxt Spec] Error updating '${nuxtConfigFile}':\n`, error.message)
+    showError(`[Nuxt Spec] Error updating '${nuxtConfigFile}':\n${error.message}`)
   }
 
   // 3) `pnpm-workspace.yaml` file (only if pnpm is used)
@@ -160,7 +158,7 @@ export async function specSetup(autoRun = false, packageManager) {
         })
       }
     } catch (error) {
-      console.error('[Nuxt Spec] Error setting up \'pnpm-workspace.yaml\':\n', error.message)
+      showError(`[Nuxt Spec] Error setting up 'pnpm-workspace.yaml':\n${error.message}`)
     }
   }
 
@@ -173,7 +171,7 @@ export async function specSetup(autoRun = false, packageManager) {
       prompt: '[Nuxt Spec] This will create a new \'vitest.config.ts\' file for your project. Continue?',
     })
   } catch (error) {
-    console.error('[Nuxt Spec] Error setting up \'vitest.config.ts\':\n', error.message)
+    showError(`[Nuxt Spec] Error setting up 'vitest.config.ts':\n${error.message}`)
   }
 
   // 5) create .nuxtrc to prevent @nuxt/test-utils setup from running automatically on first start
@@ -186,7 +184,7 @@ export async function specSetup(autoRun = false, packageManager) {
         prompt: '[Nuxt Spec] This will create a \'.nuxtrc\' file to prevent @nuxt/test-utils setup from running automatically when dev server starts. Continue?',
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error creating \'.nuxtrc\':\n', error.message)
+      showError(`[Nuxt Spec] Error creating '.nuxtrc':\n${error.message}`)
     }
   }
 
@@ -205,7 +203,7 @@ export async function specSetup(autoRun = false, packageManager) {
       prompt: '[Nuxt Spec] This will adjust the test-related commands in your \'package.json\'. Continue?',
     })
   } catch (error) {
-    console.error('[Nuxt Spec] Error adjusting scripts in \'package.json\':\n', error.message)
+    showError(`[Nuxt Spec] Error adjusting scripts in 'package.json':\n${error.message}`)
   }
 
   // 7) create sample test files
@@ -218,7 +216,7 @@ export async function specSetup(autoRun = false, packageManager) {
         force: true,
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error setting up \'vitest-browser.test.ts\':\n', error.message)
+      showError(`[Nuxt Spec] Error setting up 'vitest-browser.test.ts':\n${error.message}`)
     }
     try {
       await createFileFromWebTemplate({
@@ -227,7 +225,7 @@ export async function specSetup(autoRun = false, packageManager) {
         force: true,
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error setting up \'nuxt-e2e.test.ts\':\n', error.message)
+      showError(`[Nuxt Spec] Error setting up 'nuxt-e2e.test.ts':\n${error.message}`)
     }
     try {
       await createFileFromWebTemplate({
@@ -236,7 +234,7 @@ export async function specSetup(autoRun = false, packageManager) {
         force: true,
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error setting up \'nuxt-visual.test.ts\':\n', error.message)
+      showError(`[Nuxt Spec] Error setting up 'nuxt-visual.test.ts':\n${error.message}`)
     }
     // pre-existing baseline ensures the sample "wrong" visual test fails as intended
     try {
@@ -246,7 +244,7 @@ export async function specSetup(autoRun = false, packageManager) {
         force: true,
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error setting up \'wrong.png\':\n', error.message)
+      showError(`[Nuxt Spec] Error setting up 'wrong.png':\n${error.message}`)
     }
     try {
       await createFileFromWebTemplate({
@@ -255,7 +253,7 @@ export async function specSetup(autoRun = false, packageManager) {
         force: true,
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error setting up \'nuxt-unit.test.ts\':\n', error.message)
+      showError(`[Nuxt Spec] Error setting up 'nuxt-unit.test.ts':\n${error.message}`)
     }
     try {
       await createFileFromWebTemplate({
@@ -264,7 +262,7 @@ export async function specSetup(autoRun = false, packageManager) {
         force: true,
       })
     } catch (error) {
-      console.error('[Nuxt Spec] Error setting up \'vitest-unit.test.ts\':\n', error.message)
+      showError(`[Nuxt Spec] Error setting up 'vitest-unit.test.ts':\n${error.message}`)
     }
   }
 
@@ -295,7 +293,7 @@ export async function specSetup(autoRun = false, packageManager) {
       })
     }
   } catch (error) {
-    console.error('[Nuxt Spec] Error updating \'.gitignore\':\n', error.message)
+    showError(`[Nuxt Spec] Error updating '.gitignore':\n${error.message}`)
   }
 
   // 9) clear node_modules and lock file(s)
@@ -305,42 +303,42 @@ export async function specSetup(autoRun = false, packageManager) {
       try {
         await deletePath({ targetPath: 'node_modules', force: true })
       } catch (error) {
-        console.error('[Nuxt Spec] Error deleting \'node_modules\':\n', error.message)
+        showError(`[Nuxt Spec] Error deleting 'node_modules':\n${error.message}`)
       }
     }
     if (pathExists({ targetPath: 'package-lock.json' })) {
       try {
         await deletePath({ targetPath: 'package-lock.json', force: true })
       } catch (error) {
-        console.error('[Nuxt Spec] Error deleting \'package-lock.json\':\n', error.message)
+        showError(`[Nuxt Spec] Error deleting 'package-lock.json':\n${error.message}`)
       }
     }
     if (pathExists({ targetPath: 'pnpm-lock.yaml' })) {
       try {
         await deletePath({ targetPath: 'pnpm-lock.yaml', force: true })
       } catch (error) {
-        console.error('[Nuxt Spec] Error deleting \'pnpm-lock.yaml\':\n', error.message)
+        showError(`[Nuxt Spec] Error deleting 'pnpm-lock.yaml':\n${error.message}`)
       }
     }
     if (pathExists({ targetPath: 'yarn.lock' })) {
       try {
         await deletePath({ targetPath: 'yarn.lock', force: true })
       } catch (error) {
-        console.error('[Nuxt Spec] Error deleting \'yarn.lock\':\n', error.message)
+        showError(`[Nuxt Spec] Error deleting 'yarn.lock':\n${error.message}`)
       }
     }
     if (pathExists({ targetPath: 'bun.lockb' })) {
       try {
         await deletePath({ targetPath: 'bun.lockb', force: true })
       } catch (error) {
-        console.error('[Nuxt Spec] Error deleting \'bun.lockb\':\n', error.message)
+        showError(`[Nuxt Spec] Error deleting 'bun.lockb':\n${error.message}`)
       }
     }
     if (pathExists({ targetPath: 'deno.lock' })) {
       try {
         await deletePath({ targetPath: 'deno.lock', force: true })
       } catch (error) {
-        console.error('[Nuxt Spec] Error deleting \'deno.lock\':\n', error.message)
+        showError(`[Nuxt Spec] Error deleting 'deno.lock':\n${error.message}`)
       }
     }
   }
@@ -349,10 +347,10 @@ export async function specSetup(autoRun = false, packageManager) {
   const runInstall = isAutoRun || await promptUser({ question: `[Nuxt Spec] Fresh \`${packageManager} install\` is required. Do you want to run it now?` })
   if (runInstall) {
     try {
-      showMessage({ message: `Running \`${packageManager} install\`...` })
+      showMessage({ message: `Running \`${packageManager} install\`...`, color: 'blue' })
       runCmd(`${packageManager} install`)
     } catch (error) {
-      console.error(`[Nuxt Spec] Error running \`${packageManager} install\`:\n`, error.message)
+      showError(`[Nuxt Spec] Error running \`${packageManager} install\`:\n${error.message}`)
     }
   }
 
@@ -361,10 +359,10 @@ export async function specSetup(autoRun = false, packageManager) {
   const runPrepare = isAutoRun || await promptUser({ question: `[Nuxt Spec] Nuxt needs to generate types and auto-imports before the project is fully usable. Do you want to run \`${prepareCmd}\` now?` })
   if (runPrepare) {
     try {
-      showMessage({ message: `Running \`${prepareCmd}\`...` })
+      showMessage({ message: `Running \`${prepareCmd}\`...`, color: 'blue' })
       runCmd(prepareCmd)
     } catch (error) {
-      console.error(`[Nuxt Spec] Error running \`${prepareCmd}\`:\n`, error.message)
+      showError(`[Nuxt Spec] Error running \`${prepareCmd}\`:\n${error.message}`)
     }
   }
 
@@ -373,10 +371,10 @@ export async function specSetup(autoRun = false, packageManager) {
   const runPlaywrightInstall = isAutoRun || await promptUser({ question: `[Nuxt Spec] Playwright browser runtimes might need to be installed locally for e2e tests. Do you want to run \`${playwrightInstallCmd}\` now?` })
   if (runPlaywrightInstall) {
     try {
-      showMessage({ message: `Running \`${playwrightInstallCmd}\`...` })
+      showMessage({ message: `Running \`${playwrightInstallCmd}\`...`, color: 'blue' })
       runCmd(playwrightInstallCmd)
     } catch (error) {
-      console.error(`[Nuxt Spec] Error running \`${playwrightInstallCmd}\`:\n`, error.message)
+      showError(`[Nuxt Spec] Error running \`${playwrightInstallCmd}\`:\n${error.message}`)
     }
   }
 
@@ -386,7 +384,7 @@ export async function specSetup(autoRun = false, packageManager) {
   if (createSampleTests && runInstall && runPlaywrightInstall) {
     const firstTestRunCmd = getCmd(packageManager, CommandType.FIRST_TEST_RUN)
     try {
-      showMessage({ message: `Creating reference screenshot for visual regression testing...` })
+      showMessage({ message: `Creating reference screenshot for visual regression testing...`, color: 'blue' })
       runCmd(firstTestRunCmd, { stdio: 'ignore' })
     } catch {
       // expected failure on the first run
@@ -394,18 +392,14 @@ export async function specSetup(autoRun = false, packageManager) {
   }
 
   // 14) inform user
-  showMessage({ message: '' })
-  showMessage({ message: 'NUXT SPEC SETUP COMPLETE', linesAfter: 2 })
+  showSuccess('NUXT SPEC SETUP COMPLETE')
   if (!runInstall) {
-    showMessage({ message: `Proceed with \`${packageManager} install\` to install dependencies.` })
+    showMessage(`Proceed with \`${packageManager} install\` to install dependencies.`)
   }
   if (!runPrepare) {
-    showMessage({ message: `Run \`${prepareCmd}\` to generate the required Nuxt types and auto-imports.` })
+    showMessage(`Run \`${prepareCmd}\` to generate the required Nuxt types and auto-imports.`)
   }
   if (!runPlaywrightInstall) {
-    showMessage({ message: `Run \`${playwrightInstallCmd}\` to setup the Playwright browser runtimes for e2e tests.` })
+    showMessage(`Run \`${playwrightInstallCmd}\` to setup the Playwright browser runtimes for e2e tests.`)
   }
-
-  // force exit to prevent #20
-  process.exit(0)
 }

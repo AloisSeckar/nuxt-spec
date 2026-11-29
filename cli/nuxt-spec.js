@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { showMessage } from 'elrh-cosca'
+import { showDebug, showError, showMessage, showWarning } from 'elrh-cosca'
 import { CommandType, getCmd, resolvePackageManager } from './helpers/commands.js'
 import { SPEC_VERSION } from './helpers/constants.js'
 
@@ -24,8 +24,8 @@ const args = process.argv.slice(2);
 (async () => {
   let status = 0
   try {
-    showMessage({ message: 'NUXT SPEC CLI' })
-    showMessage({ message: `version ${SPEC_VERSION}`, linesAfter: 2 })
+    showMessage({ message: '========================================', color: 'yellow'})
+    showMessage({ message: `NUXT SPEC CLI v${SPEC_VERSION}`, color: 'magenta', linesBefore: 0 })
 
     const command = args[0]
     const host = command === 'ci' ? args[1] : undefined
@@ -45,12 +45,16 @@ const args = process.argv.slice(2);
         break
       default: {
         const cliCmd = getCmd(packageManager, CommandType.CLI)
-        console.log(`[Nuxt Spec] Usage: \`${cliCmd} setup [true|false] [npm|pnpm|yarn|bun|deno]\`, \`${cliCmd} update [true|false] [npm|pnpm|yarn|bun|deno]\` or \`${cliCmd} ci <github|gitlab> [true|false]\``)
+        showWarning(`[Nuxt Spec] Usage:\n - \`${cliCmd} setup [true|false] [npm|pnpm|yarn|bun|deno]\`\n - \`${cliCmd} update [true|false] [npm|pnpm|yarn|bun|deno]\`\n - \`${cliCmd} ci <github|gitlab> [true|false]\``)
         status = 1
       }
     }
+
+    showMessage({ message: `NUXT SPEC CLI v${SPEC_VERSION} FINISHED`, color: 'magenta' })
+    showMessage({ message: '========================================', color: 'yellow', linesBefore: 0 })
   } catch (error) {
-    console.error('[Nuxt Spec] CLI failed:', error.message)
+    showError(`[Nuxt Spec] CLI failed: ${error.message}`)
+    showDebug({ message: error.stack, linesBefore: 0 })
     status = 1
   }
   process.exit(status)

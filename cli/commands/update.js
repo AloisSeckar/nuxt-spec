@@ -2,7 +2,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import {
-  hasJsonKey, pathExists, promptUser, showMessage,
+  hasJsonKey, pathExists, promptUser, showMessage, showSuccess,
 } from 'elrh-cosca'
 import { CI_TEMPLATES } from './ci.js'
 import { CommandType, getCmd, runCmd } from '../helpers/commands.js'
@@ -18,9 +18,8 @@ const PLAYWRIGHT_IMAGE_REGEX = /(mcr\.microsoft\.com\/playwright:v)\d+\.\d+\.\d+
  * @param {string} [packageManager] - Package manager to be used (`npm`, `pnpm`, `yarn`, `bun` or `deno`).
  */
 export async function specUpdate(autoRun = false, packageManager) {
-  showMessage({ message: 'NUXT SPEC UPDATE' })
-  showMessage({ message: 'This CLI tool will help you update Nuxt Spec in your project.' })
-  showMessage({ message: 'Refer to the documentation for more information.', linesAfter: 2 })
+  showSuccess('NUXT SPEC UPDATE')
+  showMessage('This CLI tool will help you update Nuxt Spec in your project.\nRefer to the documentation for more information.')
 
   // fail fast if there is nothing to update
   const isInstalled = hasJsonKey({ targetPath: 'package.json', jsonKey: `dependencies.nuxt-spec` })
@@ -31,14 +30,13 @@ export async function specUpdate(autoRun = false, packageManager) {
   }
 
   const isAutoRun = autoRun || await promptUser({ question: '[Nuxt Spec] Do you want to update everything automatically (no more prompts)?' })
-  showMessage({ message: '' })
 
   // 1) run 'update nuxt-spec'
   const updateCmd = getCmd(packageManager, CommandType.UPDATE_SPEC)
   const runUpdate = isAutoRun || await promptUser({ question: `[Nuxt Spec] This will bump 'nuxt-spec' to version '${SPEC_VERSION}' by running \`${updateCmd}\`. Continue?` })
   if (runUpdate) {
     try {
-      showMessage({ message: `Running \`${updateCmd}\`...` })
+      showMessage({ message: `Running \`${updateCmd}\`...`, color: 'blue' })
       runCmd(updateCmd)
     } catch (error) {
       console.error(`[Nuxt Spec] Error running \`${updateCmd}\`:\n`, error.message)
@@ -50,7 +48,7 @@ export async function specUpdate(autoRun = false, packageManager) {
   const runPrepare = isAutoRun || await promptUser({ question: `[Nuxt Spec] Nuxt types and auto-imports should be regenerated after the update. Do you want to run \`${prepareCmd}\` now?` })
   if (runPrepare) {
     try {
-      showMessage({ message: `Running \`${prepareCmd}\`...` })
+      showMessage({ message: `Running \`${prepareCmd}\`...`, color: 'blue' })
       runCmd(prepareCmd)
     } catch (error) {
       console.error(`[Nuxt Spec] Error running \`${prepareCmd}\`:\n`, error.message)
@@ -62,7 +60,7 @@ export async function specUpdate(autoRun = false, packageManager) {
   const runPlaywrightUpdate = isAutoRun || await promptUser({ question: `[Nuxt Spec] Playwright browser runtimes might need to be updated for e2e tests. Do you want to run \`${playwrightUpdateCmd}\` now?` })
   if (runPlaywrightUpdate) {
     try {
-      showMessage({ message: `Running \`${playwrightUpdateCmd}\`...` })
+      showMessage({ message: `Running \`${playwrightUpdateCmd}\`...`, color: 'blue' })
       runCmd(playwrightUpdateCmd)
     } catch (error) {
       console.error(`[Nuxt Spec] Error running \`${playwrightUpdateCmd}\`:\n`, error.message)
@@ -84,7 +82,7 @@ export async function specUpdate(autoRun = false, packageManager) {
       const runBump = isAutoRun || await promptUser({ question: `[Nuxt Spec] This will bump the Playwright container image in '${targetPath}' to version '${PLAYWRIGHT_VERSION}'. Continue?` })
       if (runBump) {
         writeFileSync(targetPath, bumped)
-        showMessage({ message: `Playwright container image in '${targetPath}' bumped to version '${PLAYWRIGHT_VERSION}'.` })
+        showMessage({ message: `Playwright container image in '${targetPath}' bumped to version '${PLAYWRIGHT_VERSION}'.`, color: 'blu' })
       } else {
         outdatedCiFiles.push(targetPath)
       }
@@ -94,21 +92,17 @@ export async function specUpdate(autoRun = false, packageManager) {
   }
 
   // 5) inform user
-  showMessage({ message: '' })
-  showMessage({ message: 'NUXT SPEC UPDATE COMPLETE', linesAfter: 2 })
+  showSuccess('NUXT SPEC UPDATE COMPLETE')
   if (!runUpdate) {
-    showMessage({ message: `Run \`${updateCmd}\` to update 'nuxt-spec'.` })
+    showMessage(`Run \`${updateCmd}\` to update 'nuxt-spec'.`)
   }
   if (!runPrepare) {
-    showMessage({ message: `Run \`${prepareCmd}\` to regenerate the Nuxt types and auto-imports.` })
+    showMessage(`Run \`${prepareCmd}\` to regenerate the Nuxt types and auto-imports.`)
   }
   if (!runPlaywrightUpdate) {
-    showMessage({ message: `Run \`${playwrightUpdateCmd}\` to update the Playwright browser runtimes for e2e tests.` })
+    showMessage(`Run \`${playwrightUpdateCmd}\` to update the Playwright browser runtimes for e2e tests.`)
   }
   for (const targetPath of outdatedCiFiles) {
-    showMessage({ message: `Bump the Playwright container image in '${targetPath}' to version '${PLAYWRIGHT_VERSION}' to match the \`playwright\` dependency.` })
+    showMessage(`Bump the Playwright container image in '${targetPath}' to version '${PLAYWRIGHT_VERSION}' to match the \`playwright\` dependency.`)
   }
-
-  // force exit to prevent #20
-  process.exit(0)
 }
