@@ -264,8 +264,8 @@ importers:
   cli:
     dependencies:
       elrh-cosca:
-        specifier: 0.6.0-alpha.2
-        version: 0.6.0-alpha.2
+        specifier: 0.6.0
+        version: 0.6.0
 
   docs:
     dependencies:
@@ -3402,8 +3402,8 @@ packages:
   electron-to-chromium@1.5.494:
     resolution: {integrity: sha512-Tph7ohL4Xc0ft3DXElYEIVTmPI3H0MtPCTdgtz5AwWGZG6q+vMiT3IzJ3RJX/HJQ8pYzeimQyvi6SsBTOS0nyQ==}
 
-  elrh-cosca@0.6.0-alpha.2:
-    resolution: {integrity: sha512-p95XeU+RBgc1xjftSenFCq9DWg3PZubbp4aMje6/yi+mxMjfvsEA2u4jppVaK2NbncZiYPKixUmVfgPvpi0/ZQ==}
+  elrh-cosca@0.6.0:
+    resolution: {integrity: sha512-jgXRYt1c4Vc2wTBtR1RJ1MiWSkgUgQUsMIC1uDZrazM7iUQoKlpwPiP40dqQKTS+COtdESiF7ZT+eruDaNPKFA==}
     engines: {node: '>=22.13.0'}
 
   emoji-regex@10.6.0:
@@ -9356,7 +9356,7 @@ snapshots:
 
   electron-to-chromium@1.5.494: {}
 
-  elrh-cosca@0.6.0-alpha.2:
+  elrh-cosca@0.6.0:
     dependencies:
       '@clack/prompts': 1.9.0
 

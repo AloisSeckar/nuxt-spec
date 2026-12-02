@@ -28,6 +28,4 @@ overrides:
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
 
 # https://pnpm.io/settings/dependency-resolution#minimumreleaseageexclude
-minimumReleaseAgeExclude:
-  # build 2026-11-28
-  - 'elrh-cosca@0.6.0-alpha.2'
+# minimumReleaseAgeExclude:
