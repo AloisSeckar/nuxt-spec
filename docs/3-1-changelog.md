@@ -2,6 +2,17 @@
 
 Overview of the latest features in Nuxt Spec.
 
+## 0.4.3
+
+`2026-12-03`
+
+- feat(cli): better CLI experience achieved by using [Clack Prompts](https://bomb.sh/docs/clack/packages/prompts/) (via `elrh-cosca`)
+- feat(cli): example CI/CD workflows pin exact Playwright image version via `sha256` digest
+- build: bump `nuxt` to `4.7.1`
+- build: bump `vitest` to `5.1.2`
+- build: bump `playwright` version to `1.65.2`
+- build: updated dependencies (see the [overview](3-2-dependencies.html))
+
 ## 0.4.2
 
 `2026-11-13`
