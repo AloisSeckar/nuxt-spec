@@ -10,5 +10,4 @@ This file holds pending tasks only, as a numbered list. Resolved items are delet
 
 1. `docs/4-1-contributing.md` is still incomplete - it now covers working with the CLI, the playground, and publishing, but lacks general contribution rules and guidelines.
 2. `CHANGELOG.md` in the repository root is unreachable from `ARCHITECTURE.md` and `README.md` (both link only to the online changelog).
-3. `cli/commands/update.js` line 82 passes `color: 'blu'` instead of `color: 'blue'` to `showMessage()`.
-4. `cli/commands/setup.js` step 13 (running the sample browser test on first setup to create its reference screenshot) might be removed if <https://github.com/vitest-dev/vitest/issues/11787> is addressed.
+3. `cli/commands/setup.js` step 13 (running the sample browser test on first setup to create its reference screenshot) might be removed if <https://github.com/vitest-dev/vitest/issues/11787> is addressed.

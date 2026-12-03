@@ -82,7 +82,7 @@ export async function specUpdate(autoRun = false, packageManager) {
       const runBump = isAutoRun || await promptUser({ question: `[Nuxt Spec] This will bump the Playwright container image in '${targetPath}' to version '${PLAYWRIGHT_VERSION}'. Continue?` })
       if (runBump) {
         writeFileSync(targetPath, bumped)
-        showMessage({ message: `Playwright container image in '${targetPath}' bumped to version '${PLAYWRIGHT_VERSION}'.`, color: 'blu' })
+        showMessage({ message: `Playwright container image in '${targetPath}' bumped to version '${PLAYWRIGHT_VERSION}'.`, color: 'blue' })
       } else {
         outdatedCiFiles.push(targetPath)
       }
