@@ -8,3 +8,6 @@ export const SPEC_URL = `https://raw.githubusercontent.com/AloisSeckar/nuxt-spec
 
 /** Current Playwright version for usage in CLI scripts. */
 export const PLAYWRIGHT_VERSION = '1.65.2'
+
+/** Playwright container image pinned by digest (must match `PLAYWRIGHT_VERSION`) for usage in CLI scripts. */
+export const PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright@sha256:8f1abdf2c107803994031a9e15192ff02442ac4a37897712e8e88b7e35a4d6c3'

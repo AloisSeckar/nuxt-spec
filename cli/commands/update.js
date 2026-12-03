@@ -6,10 +6,11 @@ import {
 } from 'elrh-cosca'
 import { CI_TEMPLATES } from './ci.js'
 import { CommandType, getCmd, runCmd } from '../helpers/commands.js'
-import { SPEC_VERSION, PLAYWRIGHT_VERSION } from '../helpers/constants.js'
+import { SPEC_VERSION, PLAYWRIGHT_VERSION, PLAYWRIGHT_IMAGE } from '../helpers/constants.js'
 
-// for automated version patching in CI workflow files
-const PLAYWRIGHT_IMAGE_REGEX = /(mcr\.microsoft\.com\/playwright:v)\d+\.\d+\.\d+/g
+// for automated image patching in CI workflow files (both tag-based and digest-pinned references)
+const PLAYWRIGHT_CURRENT_COMMENT_REGEX = /(# current: v)\d+\.\d+\.\d+(-jammy)/g
+const PLAYWRIGHT_IMAGE_REGEX = /mcr\.microsoft\.com\/playwright(?::v\d+\.\d+\.\d+-jammy|@sha256:[0-9a-f]{64})/g
 
 /**
  * CLI tool to update existing `nuxt-spec` installation.
@@ -75,14 +76,16 @@ export async function specUpdate(autoRun = false, packageManager) {
   for (const targetPath of ciFiles) {
     try {
       const content = readFileSync(targetPath, 'utf8')
-      const bumped = content.replace(PLAYWRIGHT_IMAGE_REGEX, `$1${PLAYWRIGHT_VERSION}`)
+      const bumped = content
+        .replace(PLAYWRIGHT_CURRENT_COMMENT_REGEX, `$1${PLAYWRIGHT_VERSION}$2`)
+        .replace(PLAYWRIGHT_IMAGE_REGEX, PLAYWRIGHT_IMAGE)
       if (bumped === content) {
         continue
       }
       const runBump = isAutoRun || await promptUser({ question: `[Nuxt Spec] This will bump the Playwright container image in '${targetPath}' to version '${PLAYWRIGHT_VERSION}'. Continue?` })
       if (runBump) {
         writeFileSync(targetPath, bumped)
-        showMessage({ message: `Playwright container image in '${targetPath}' bumped to version '${PLAYWRIGHT_VERSION}'.`, color: 'blue' })
+        showMessage({ message: `Playwright container image in '${targetPath}' bumped to version '${PLAYWRIGHT_VERSION}' (${PLAYWRIGHT_IMAGE}).`, color: 'blue' })
       } else {
         outdatedCiFiles.push(targetPath)
       }
@@ -103,6 +106,6 @@ export async function specUpdate(autoRun = false, packageManager) {
     showMessage(`Run \`${playwrightUpdateCmd}\` to update the Playwright browser runtimes for e2e tests.`)
   }
   for (const targetPath of outdatedCiFiles) {
-    showMessage(`Bump the Playwright container image in '${targetPath}' to version '${PLAYWRIGHT_VERSION}' to match the \`playwright\` dependency.`)
+    showMessage(`Bump the Playwright container image in '${targetPath}' to '${PLAYWRIGHT_IMAGE}' to match the \`playwright\` dependency.`)
   }
 }

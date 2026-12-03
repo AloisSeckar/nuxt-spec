@@ -24,7 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       # must match `playwright` dependency version
-      image: mcr.microsoft.com/playwright:v1.65.2-jammy
+      # current: v1.65.2-jammy
+      image: mcr.microsoft.com/playwright@sha256:8f1abdf2c107803994031a9e15192ff02442ac4a37897712e8e88b7e35a4d6c3
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

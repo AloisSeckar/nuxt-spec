@@ -83,7 +83,7 @@ nuxt-spec (root, published)      nuxt-spec-cli (cli/, published)     docs/ (priv
 - Entry points `config/index.mjs` and `config/utils/options.mjs` are plain `.mjs` files with hand-written type declarations next to them (`index.d.ts`, `options.d.mts`) that are kept in sync with their implementations.
 - Short lowercase `//` comments explaining intent; JSDoc on exported utilities and CLI entry points.
 - `nuxt-spec` and `nuxt-spec-cli` always share the same version and are released together.
-- Dependency versions in `package.json` are a mix of exact pins and `~` ranges; `playwright` and `playwright-core` are pinned in lockstep, and `PLAYWRIGHT_VERSION` in `cli/helpers/constants.js` matches them.
+- Dependency versions in `package.json` are a mix of exact pins and `~` ranges; `playwright` and `playwright-core` are pinned in lockstep, and `PLAYWRIGHT_VERSION` in `cli/helpers/constants.js` matches them. `PLAYWRIGHT_IMAGE` there is the digest-pinned container image for that same version (`mcr.microsoft.com/playwright@sha256:...`, verified against the `v<version>-jammy` tag) and must be updated together with them.
 - Repo-only pnpm `overrides` live in `pnpm-workspace.yaml` only and are not shipped to consumers.
 - Test files are named `*.test.ts` and placed in the folder of their Vitest project.
 

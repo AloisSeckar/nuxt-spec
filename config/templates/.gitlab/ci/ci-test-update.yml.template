@@ -15,7 +15,8 @@ variables:
 ci-test-update:
   stage: test
   # must match `playwright` dependency version
-  image: mcr.microsoft.com/playwright:v__PLAYWRIGHT_VERSION__-jammy
+  # current: v__PLAYWRIGHT_VERSION__-jammy
+  image: __PLAYWRIGHT_IMAGE__
   resource_group: ci-test-update-$CI_COMMIT_REF_SLUG
   rules:
     - if: $CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES == "true" && $CI_COMMIT_BRANCH

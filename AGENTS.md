@@ -80,3 +80,4 @@ Rules for `JOURNAL.md`:
 - NEVER run `cli/nuxt-spec.js setup` in the repository root - it deletes `node_modules` and lock files in the current directory. Use `playground/` or a temporary folder.
 - Publish only via `pnpm release`. Direct `pnpm publish` is blocked by `scripts/prepublish-check.js`.
 - Documentation lives in `docs/` and is served online at [https://nuxt-spec.netlify.app](https://nuxt-spec.netlify.app). While keeping documentation up-to-date, always ensure that changes in the codebase are also reflected in the corresponding `docs/*.md` files.
+- `PLAYWRIGHT_IMAGE` in `cli/helpers/constants.js` is the digest-pinned (`@sha256:`) container image for `PLAYWRIGHT_VERSION`. Update both together, taking the digest from the `v<PLAYWRIGHT_VERSION>-jammy` tag.

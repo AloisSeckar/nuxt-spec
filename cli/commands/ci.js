@@ -6,7 +6,7 @@ import {
   showMessage, showSuccess, updateYamlFile,
 } from 'elrh-cosca'
 import { isGitRepo, resolveDefaultBranch } from '../helpers/git.js'
-import { SPEC_URL, PLAYWRIGHT_VERSION } from '../helpers/constants.js'
+import { SPEC_URL, PLAYWRIGHT_VERSION, PLAYWRIGHT_IMAGE } from '../helpers/constants.js'
 
 const SUPPORTED_CI_HOSTS = ['github', 'gitlab']
 
@@ -76,7 +76,9 @@ export async function specCi(host, autoRun = false) {
     await createFileFromWebTemplate({ url: `${SPEC_URL}/config/templates/${template}`, targetPath, force: true })
 
     // 2) fill in placeholders
-    let content = readFileSync(targetPath, 'utf8').replaceAll('__PLAYWRIGHT_VERSION__', PLAYWRIGHT_VERSION)
+    let content = readFileSync(targetPath, 'utf8')
+      .replaceAll('__PLAYWRIGHT_VERSION__', PLAYWRIGHT_VERSION)
+      .replaceAll('__PLAYWRIGHT_IMAGE__', PLAYWRIGHT_IMAGE)
     if (content.includes('__DEFAULT_BRANCH__')) {
       branch ??= getDefaultBranch()
       content = content.replaceAll('__DEFAULT_BRANCH__', branch)

@@ -7,7 +7,8 @@
 ci-test-verify:
   stage: test
   # must match `playwright` dependency version
-  image: mcr.microsoft.com/playwright:v__PLAYWRIGHT_VERSION__-jammy
+  # current: v__PLAYWRIGHT_VERSION__-jammy
+  image: __PLAYWRIGHT_IMAGE__
   interruptible: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
