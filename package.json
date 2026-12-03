@@ -52,11 +52,11 @@
     "CHANGELOG.md"
   ],
   "dependencies": {
-    "@nuxt/devtools": "4.2.2",
+    "@nuxt/devtools": "4.3.0",
     "@nuxt/eslint": "~1.17.0",
     "@nuxt/hints": "1.1.6",
     "@nuxt/test-utils": "4.4.0",
-    "@vitejs/plugin-vue": "~6.0.11",
+    "@vitejs/plugin-vue": "~6.1.1",
     "@vitest/browser": "5.1.2",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-istanbul": "5.1.2",
@@ -65,16 +65,16 @@
     "@vue/test-utils": "2.6.0",
     "fast-png": "~8.0.0",
     "happy-dom": "~21.0.4",
-    "nuxt": "4.7.0",
+    "nuxt": "4.7.1",
     "pixelmatch": "~7.2.0",
     "playwright": "1.65.2",
     "playwright-core": "1.65.2",
     "typescript": "~6.0.3",
     "vitest": "5.1.2",
     "vitest-browser-vue": "3.1.0",
-    "vue": "~3.5.46",
-    "vue-router": "~5.5.3",
+    "vue": "~3.5.47",
+    "vue-router": "~5.6.1",
     "vue-tsc": "~3.3.14"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.25.1"
 }
