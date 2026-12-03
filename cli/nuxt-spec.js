@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 (async () => {
   let status = 0
   try {
-    showMessage({ message: '========================================', color: 'yellow'})
+    showMessage({ message: '========================================', color: 'yellow' })
     showMessage({ message: `NUXT SPEC CLI v${SPEC_VERSION}`, color: 'magenta', linesBefore: 0 })
 
     const command = args[0]
