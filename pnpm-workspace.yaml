@@ -22,10 +22,7 @@ overrides:
   # use Vite 8
   'vite': '^8.4.0'
   # align playwright version
-  'playwright': '1.65.1'
-  # security (build 2026-11-27)
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  'playwright': '1.65.2'
 
 # https://pnpm.io/settings/dependency-resolution#minimumreleaseageexclude
 # minimumReleaseAgeExclude:
