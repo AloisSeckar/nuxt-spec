@@ -79,12 +79,12 @@ nuxt-spec (root, published)      nuxt-spec-cli (cli/, published)     docs/ (priv
 
 ## Conventions
 
-- ESM everywhere (`"type": "module"`); no semicolons unless JS syntax requires one, single quotes, 2-space indent (`@nuxt/eslint` stylistic, custom rules in `eslint.config.mjs`).
-- Entry points `config/index.mjs` and `config/utils/options.mjs` are plain `.mjs` files with hand-written type declarations next to them (`index.d.ts`, `options.d.mts`); keep both in sync.
+- ESM everywhere (`"type": "module"`); no semicolons unless JS syntax requires one (e.g. a line starting with `(` or `[` after an expression), single quotes, 2-space indent (`@nuxt/eslint` stylistic, custom rules in `eslint.config.mjs`).
+- Entry points `config/index.mjs` and `config/utils/options.mjs` are plain `.mjs` files with hand-written type declarations next to them (`index.d.ts`, `options.d.mts`) that are kept in sync with their implementations.
 - Short lowercase `//` comments explaining intent; JSDoc on exported utilities and CLI entry points.
 - `nuxt-spec` and `nuxt-spec-cli` always share the same version and are released together.
-- Dependency versions in `package.json` are a mix of exact pins and `~`/`^` ranges; `playwright` and `playwright-core` are pinned in lockstep, and `PLAYWRIGHT_VERSION` in `cli/helpers/constants.js` must match.
-- Repo-only pnpm `overrides` in `pnpm-workspace.yaml` are not shipped to consumers.
+- Dependency versions in `package.json` are a mix of exact pins and `~` ranges; `playwright` and `playwright-core` are pinned in lockstep, and `PLAYWRIGHT_VERSION` in `cli/helpers/constants.js` matches them.
+- Repo-only pnpm `overrides` live in `pnpm-workspace.yaml` only and are not shipped to consumers.
 - Test files are named `*.test.ts` and placed in the folder of their Vitest project.
 
 ## Quick Commands

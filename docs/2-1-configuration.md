@@ -54,21 +54,21 @@ export default loadVitestConfig({
 }, false)
 ```
 
-For fine-grained control over included projects, you can also use a [config object](https://github.com/AloisSeckar/nuxt-spec/blob/v0.4.2/config/index.d.ts#L16). When a config object is used, only projects with explicitly passed `true` value will be included. For example, using this setting, only `unit` and `nuxt` will be activated:
+For fine-grained control over included projects, you can also use a [config object](https://github.com/AloisSeckar/nuxt-spec/blob/v0.4.2/config/index.d.ts#L16). By default, all projects are included; specific projects can be omitted by setting their key to `false`. For example, using this setting, only `unit` and `nuxt` will be activated:
 
 ```ts [vitest.config.ts]
 import { loadVitestConfig } from 'nuxt-spec/config'
 
 export default loadVitestConfig({
   // your custom config here
-}, { unit: true, nuxt: true })
+}, { default: false, e2e: false, browser: false })
 ```
 
 ### Extending base config
 
 The intended Nuxt Spec setup assumes a base configuration that is extended by all projects (if projects are defined). For example, the base config defines a Vite plugin for scaffolding [HTML report file](2-2-utilities.html#html-report-file) which might otherwise be skipped. All default projects are thus defined with `extends: true` to make sure the base configuration is applied to them.
 
-To keep users aware of this assumption, resolved config object is checked after user configuration is merged with defaults. If any of the resulting projects doesn't have `extends: true` (e.g. you overrode the value or added a custom project without it), a warning is produced.
+To keep users aware of this assumption, the resolved config object is checked after user configuration is merged with defaults. If any of the resulting projects doesn't have `extends: true` (e.g. you overrode the value or added a custom project without it), a warning is produced.
 
 On the other hand, if this is intentional because you don't want to rely on Nuxt Spec defaults, you can suppress the warning by [setting](#nuxt-spec-options) `spec.ignoreBaseConfig` to `true` in your `nuxt.config.ts` (or the `NUXT_SPEC_IGNORE_BASE_CONFIG` env variable to `true`).
 
@@ -76,7 +76,7 @@ On the other hand, if this is intentional because you don't want to rely on Nuxt
 
 Both [Vitest coverage providers](https://vitest.dev/guide/coverage.html) - `@vitest/coverage-v8` and `@vitest/coverage-istanbul` - are included in Nuxt Spec dependencies, so nothing needs to be installed. Coverage is only collected when requested via the `--coverage` CLI flag (used by the `test-c` script - see [running tests](1-2-installation.html#running-tests)).
 
-Coverage is preconfigured with `test.coverage.provider` to `v8` (the Vitest default) for most of the cases, but if Vitest runs in the Bun runtime (e.g. `bun --bun vitest`) then `istanbul` is used instead, because the Bun runtime lacks support for the V8 coverage provider. Note that `bun run test` (without the `--bun` flag ) still executes Vitest in Node.js, so `v8` is kept as default in such case.
+Coverage is preconfigured with `test.coverage.provider` to `v8` (the Vitest default) for most of the cases, but if Vitest runs in the Bun runtime (e.g. `bun --bun vitest`) then `istanbul` is used instead, because the Bun runtime lacks support for the V8 coverage provider. Note that `bun run test` (without the `--bun` flag) still executes Vitest in Node.js, so `v8` is kept as default in such case.
 
 To adjust default settings, pass your [coverage config](https://vitest.dev/config/coverage.html) via `test.coverage` into `loadVitestConfig()`:
 
@@ -154,7 +154,7 @@ By default, a local Playwright instance is built when executing `e2e` and `brows
 
 By setting `spec.externalPlaywright` (or the `NUXT_SPEC_EXTERNAL_PLAYWRIGHT` env variable) to an external WebSocket URL, you can reference an existing Playwright server instead. Nuxt Spec will automatically wire it up. The connection will be established with the `exposeNetwork: '<loopback>'` setting by default. See [Vitest docs](https://vitest.dev/config/browser/playwright.html#connectoptions) for details.
 
-**NOTE that the remote Playwright version must match `~1.64.0` to align with the version used by Nuxt Spec.** Connection attempts to an older version will be rejected by Playwright's built-in guard.
+**NOTE that the remote Playwright version must match `1.65.2` to align with the version used by Nuxt Spec.** Connection attempts to an older version will be rejected by Playwright's built-in guard.
 
 See [CI integration](2-3-ci.html#external-playwright-server) for how to use an external server in CI.
 
@@ -202,7 +202,7 @@ NUXT_SPEC_HTML_REPORT_OPEN=always
 
 Regardless of this setting, the report is never opened when Node operates in `CI` mode or when Vitest runs in watch mode (a fresh report is still generated after each re-run).
 
-> **Note:** The reporter file is being created via a Vite plugin that is baked into Nuxt Spec default settings. Those settings are applied to projects via `extends: true` directive. If you override [default projects](2-1-configuration.html#default-projects) and/or using your own custom project(s), you should set the `extends: true` manually. Because this would also pull other default configuration, you may alternatively just set the plugin up in your Vite configuration directly:
+> **Note:** The reporter file is being created via a Vite plugin that is baked into Nuxt Spec default settings. Those settings are applied to projects via `extends: true` directive. If you override [default projects](2-1-configuration.html#default-projects) and/or use your own custom project(s), you should set the `extends: true` manually. Because this would also pull other default configuration, you may alternatively just set the plugin up in your Vite configuration directly:
 >
 > ```ts
 > // vitest.config.ts

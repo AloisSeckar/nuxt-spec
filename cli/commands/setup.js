@@ -380,7 +380,6 @@ export async function specSetup(autoRun = false, packageManager) {
 
   // 13) run the sample browser test for the first time
   // to create its reference screenshot and prevent visible failure
-  // TODO this might be removed if https://github.com/vitest-dev/vitest/issues/11787 is addressed
   if (createSampleTests && runInstall && runPlaywrightInstall) {
     const firstTestRunCmd = getCmd(packageManager, CommandType.FIRST_TEST_RUN)
     try {

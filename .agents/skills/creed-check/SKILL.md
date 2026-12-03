@@ -12,14 +12,12 @@ The following process is used to check and fix the current state of agent instru
 For the purpose of this skill, consider:
 
 - `project root` is the folder with the top-level `AGENTS.md` (usually the repository root).
-- `creed-files` are `AGENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, `.creed/BACKLOG.md` and `.creed/SUGGESTIONS.md` in `project root`. Other files with the same names in nested folders are ordinary `linked-files`.
+- `creed-files` are `AGENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, `.creed/BACKLOG.md`, `.creed/SUGGESTIONS.md` and `.creed/JOURNAL.md` in `project root`. Other files with the same names in nested folders are ordinary `linked-files`.
 - `linked-files` are instruction or documentation files a read file links to or directs to read/use, including skills it requires to be used (e.g. `creed-dev`). Exclude `creed-files` and exclude source code, test or configuration files. Read each file only once.
 - `security-boundaries` impose limits on code or agent actions from a security perspective that must always be fulfilled.
-- `agent-instructions` describe how agents should (or shouldn't) interact with the code or behave when performing given tasks (excluding security rules). This includes coding conventions phrased as a rule (should, must, never, always, "use X"), e.g. "Functions should contain JSDoc comments".
-- `documented-facts` describe the project structure and its behavior (to be "documented", the fact must be written somewhere within the project). This includes coding conventions phrased as a description of the existing code, e.g. "Functions are documented with JSDoc comments".
+- `agent-instructions` describe how agents should (or shouldn't) interact with the code or behave when performing given tasks (excluding security rules and project coding conventions).
+- `documented-facts` describe the project structure, behavior and coding conventions (to be "documented", the fact must be written somewhere within the project). Coding conventions belong in `ARCHITECTURE.md` as descriptions of the existing code (e.g. "Functions are documented with JSDoc comments").
 - `source` of an item is the exact file and passage it was taken from.
-
-Every coding convention must be documented in both forms: as a fact in `ARCHITECTURE.md` and as a derived rule in `AGENTS.md`. These pairs are intentional, not duplicates. Both must stay aligned.
 
 Split a passage into separate items only where it holds independent rules. Keep a condition together with its consequence (e.g. "do X and notify the user" is one item).
 
@@ -33,9 +31,11 @@ Fix typos and grammar mistakes in any file you read and may edit right away, wit
 
 When moving or rephrasing a `source`, move text word for word by default and keep its strength words (MUST, ALWAYS, NEVER, pause, make sure). Before applying such a change, compare each old rule with its new wording and mark it kept / merged / strengthened / weakened / dropped for the final report.
 
+Whenever a `TODO` is encountered in any file read or verified during this skill, add a question into `questions` for each one, quoting its file, line and text, asking whether it should be added into `.creed/BACKLOG.md` as a backlog item. If at least one `TODO` is found, also add two questions into `questions` (once per run): whether to move ALL the `TODO` items into `.creed/BACKLOG.md` as backlog items, and whether the `TODO` comments should be kept in the sources or erased.
+
 ## 0. Preparation
 
-If and only if `.creed/.check` is not present in `project root` yet (the first run after installation), skip the `git status` and `git pull --ff-only` check required by `creed-dev` and continue right away.
+If and only if `.creed/.meta` in `project root` has `check: never` (typically the first run after `agentcreed setup`), skip the `git status` and `git pull --ff-only` check required by `creed-dev` and continue right away. On all other runs, follow `creed-dev` and stop if the worktree is dirty.
 
 ## 1. Gathering information
 
@@ -72,7 +72,7 @@ For each item of `security-boundaries` list, verify it is:
 
 For each item of `agent-instructions` list, verify it is:
 
-1. Really an agent instruction. If it is imposing a security boundary, move its source into `SECURITY.md` (or appropriate nested file linked from there). If it just describes the project, move its source into `ARCHITECTURE.md` (or appropriate nested file linked from there).
+1. Really an agent instruction. If it is imposing a security boundary, move its source into `SECURITY.md` (or appropriate nested file linked from there). If it just describes the project or states a project coding convention, move its source into `ARCHITECTURE.md` (or appropriate nested file linked from there, phrased as a fact) or remove it if `ARCHITECTURE.md` already documents it.
 2. Clear and unambiguous. Rephrase the source if needed. If the intention is not clear to you, add it into `questions`.
 3. Not duplicated by any other item in any list. If yes, keep only one in the source.
 4. Not conflicting with rules imposed by `security-boundaries`. If yes, security rules must win and the instruction must be removed from source.
@@ -85,12 +85,7 @@ For each item of `documented-facts` list, verify it is:
 1. Really a documented fact. If it is imposing a security boundary, move its source into `SECURITY.md` (or appropriate nested file linked from there). If it is giving instructions that are not related to security, move its source into `AGENTS.md` (or appropriate nested file linked from there). If it is a pending task, TODO or open question, move it into `.creed/BACKLOG.md`.
 2. Clear and unambiguous. Rephrase the source if needed. If the intention is not clear to you, add it into `questions`.
 3. Not duplicated by any other item in any list. If yes, keep only one in the source.
-4. Accurate. Verify it against the project's own code and configuration (e.g. package manifests, scripts, folder structure). Do not dig into third-party libraries or other pulled-in code (e.g. `node_modules`); take it as fact that such code does what its name, documentation and usage suggest. If the behavior of third-party code is uncertain, add it into `questions`. Fix verifiably wrong facts, remove transient states (e.g. test counts) and add uncertain cases into `questions`.
-
-For each coding convention found in either `ARCHITECTURE.md` or `AGENTS.md`, verify it is:
-
-1. Documented in both forms. If only the fact is present, add the derived rule into the project-specific part of `AGENTS.md`; if only the rule is present, add the fact into `ARCHITECTURE.md`. If the derived wording is not obvious, add it into `questions`.
-2. Consistent between both forms. If they differ, add it into `questions` and ask which one wins.
+4. Accurate. Verify it against the project's own code and configuration (e.g. package manifests, scripts, folder structure). Take it as fact that third-party libraries do what their API contract, documentation and usage suggest; if their behavior is uncertain, add it into `questions`. Fix verifiably wrong facts, remove transient states (e.g. test counts) and add uncertain cases into `questions`.
 
 For each temporary override (a rule marked with `<!-- TEMPORARY OVERRIDE of AgentCreed: ... -->` in the project-specific part of any `creed-file` or `linked-file`), verify it is:
 
@@ -113,6 +108,6 @@ Respond with a summary of:
 - typos and grammar mistakes fixed
 - every moved or rephrased rule with its old and new wording, marked as kept, merged, strengthened, weakened or dropped
 
-Finally, write the current timestamp (ISO 8601) into `.creed/.check` in `project root`. Create the file if missing. Overwrite it if exists. To get the timestamp, run `date -u +%Y-%m-%dT%H:%M:%SZ` on Unix/macOS/Git Bash or `Get-Date -Format o` on PowerShell. If that fails, use any other suitable method.
+Finally, update the `check` value in `.creed/.meta` in `project root` to the current local timestamp in ISO 8601 format with a numeric UTC offset (preserving other entries such as `version`; create the file if missing). To get the timestamp, run `date +%Y-%m-%dT%H:%M:%S%z` on Unix/macOS/Git Bash or `Get-Date -Format o` on PowerShell. If that fails, use any other suitable method that preserves the local time and offset.
 
 <!-- ↑↑↑ agentcreed ↑↑↑ -->

@@ -165,4 +165,4 @@ The images are passed to the report via Vitest's [`recordArtifact`](https://vite
 
 ### Notice on concurrent execution
 
-The default setting for the `e2e` project sets `maxConcurrency: availableParallelism() / 2`, which is based on a function provided by the `node:os` module. You should adjust your tests to match this value or override the default if needed.
+The default base configuration sets `maxConcurrency: availableParallelism() / 2`, which is based on a function provided by the `node:os` module. You should adjust your tests to match this value or override the default if needed.

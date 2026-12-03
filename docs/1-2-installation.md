@@ -4,7 +4,7 @@
 
 Nuxt Spec comes with a lightweight CLI tool `nuxt-spec-cli` that can help you:
 
-- wire up the package into your project or scaffold a brand new
+- wire up the package into your project or scaffold a brand new one
 - scaffold the default `vitest.config.ts` (see [configuration](2-1-configuration.html) section)
 - add some test-related shorthands in your `package.json` (see [running tests](#running-tests) section)
 - create demo test files in the proposed file structure
@@ -38,7 +38,7 @@ deno run -A npm:nuxt-spec-cli setup
 
 :::
 
-> TIP: You can run the CLI tool in an existing Nuxt project or even in a completely empty folder. In an empty folder, the CLI tool first scaffolds a new Nuxt project using the official `create nuxt` command with the `minimal` template, so you can start a new project with Nuxt Spec from scratch. If `package.json` and/or Nuxt config file is missing in non-empty folder, the CLI tool creates minimal defaults.
+> TIP: You can run the CLI tool in an existing Nuxt project or even in a completely empty folder. In an empty folder, the CLI tool first scaffolds a new Nuxt project using the official `create nuxt` command with the `minimal` template, so you can start a new project with Nuxt Spec from scratch. If `package.json` and/or Nuxt config file is missing in a non-empty folder, the CLI tool creates minimal defaults.
 
 First, the CLI tool will ask you whether you want to do the setup automatically. If you choose `y`es, it will perform all the steps for you. If you choose `n`o, it will guide you through the manual setup step-by-step (see [manual setup](#manual-setup) section).
 
@@ -104,6 +104,7 @@ Nuxt will auto-generate the file anyway if you do not create it.
 "scripts": {
   "test": "vitest run",
   "test-u": "vitest run -u",
+  "test-c": "vitest run --coverage",
   "test-i": "vitest"
 }
 ```
@@ -272,7 +273,7 @@ The `update` command will:
 
 Once installed, Vitest automatically discovers all `*.test.ts` and `*.spec.ts` files in the project and becomes capable of running them.
 
-You can use those three optional commands in your `package.json` file in the `"scripts"` section in order to run tests easily:
+You can use these four optional commands in your `package.json` file in the `"scripts"` section in order to run tests easily:
 
 - `test: vitest run` - runs once and ends
 - `test-u: vitest run -u` - runs once and updates snapshots
