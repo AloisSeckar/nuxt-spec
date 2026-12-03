@@ -7,10 +7,7 @@ import {
 import { CI_TEMPLATES } from './ci.js'
 import { CommandType, getCmd, runCmd } from '../helpers/commands.js'
 import { SPEC_VERSION, PLAYWRIGHT_VERSION, PLAYWRIGHT_IMAGE } from '../helpers/constants.js'
-
-// for automated image patching in CI workflow files (both tag-based and digest-pinned references)
-const PLAYWRIGHT_CURRENT_COMMENT_REGEX = /(# current: v)\d+\.\d+\.\d+(-jammy)/g
-const PLAYWRIGHT_IMAGE_REGEX = /mcr\.microsoft\.com\/playwright(?::v\d+\.\d+\.\d+-jammy|@sha256:[0-9a-f]{64})/g
+import { bumpPlaywrightImage } from '../helpers/playwright.js'
 
 /**
  * CLI tool to update existing `nuxt-spec` installation.
@@ -76,9 +73,7 @@ export async function specUpdate(autoRun = false, packageManager) {
   for (const targetPath of ciFiles) {
     try {
       const content = readFileSync(targetPath, 'utf8')
-      const bumped = content
-        .replace(PLAYWRIGHT_CURRENT_COMMENT_REGEX, `$1${PLAYWRIGHT_VERSION}$2`)
-        .replace(PLAYWRIGHT_IMAGE_REGEX, PLAYWRIGHT_IMAGE)
+      const bumped = bumpPlaywrightImage(content)
       if (bumped === content) {
         continue
       }
