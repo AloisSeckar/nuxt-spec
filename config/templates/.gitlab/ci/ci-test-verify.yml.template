@@ -2,18 +2,14 @@
 # Triggered automatically on push to default branch and on merge requests targeting it.
 # Can be started manually via "Build > Pipelines > Run pipeline" (with `NUXT_SPEC_UPDATE_BASELINES` left as `false`).
 # Uses pnpm - the pnpm store is cached so subsequent `pnpm install` runs reuse downloaded deps.
-# If tests fail, artifacts (HTML report, current screenshots, Vitest attachments) are kept for inspection.
+# Set NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS=true to also keep artifacts from successful runs.
 
-ci-test-verify:
+.ci-test-verify-template:
   stage: test
   # must match `playwright` dependency version
   # current: v__PLAYWRIGHT_VERSION__-jammy
   image: __PLAYWRIGHT_IMAGE__
   interruptible: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true"
   variables:
     PNPM_STORE_DIR: $CI_PROJECT_DIR/.pnpm-store
   cache:
@@ -42,3 +38,19 @@ ci-test-verify:
     exclude:
       - node_modules/**/*
       - .pnpm-store/**/*
+
+ci-test-verify:
+  extends: .ci-test-verify-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS != "true"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS != "true"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true" && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS != "true"'
+
+ci-test-verify-with-success-artifacts:
+  extends: .ci-test-verify-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true" && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS == "true"'
+  artifacts:
+    when: always

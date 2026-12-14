@@ -1,7 +1,7 @@
 # GitHub Actions workflow (scaffolded by Nuxt Spec) to run test suite in a pinned Playwright container for reproducible results.
 # Triggered automatically on push/pull requests to default branch with possible manual dispatch.
 # Uses pnpm - the pnpm store is cached so subsequent `pnpm install` runs reuse downloaded deps.
-# If tests fail, `ci-test-report` artifact (HTML report, current screenshots, Vitest attachments) is uploaded for inspection.
+# If tests fail, artifacts are uploaded for inspection; successful-run uploads can be enabled with NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS=true.
 # NOTE: commits pushed by "update baselines" workflow don't trigger this workflow - dispatch it manually afterwards.
 
 name: Nuxt Spec CI Tests (verify)
@@ -58,7 +58,7 @@ jobs:
         run: pnpm test
 
       - name: Upload test report
-        if: failure()
+        if: failure() || vars.NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-test-report-${{ github.run_id }}-${{ github.run_attempt }}
