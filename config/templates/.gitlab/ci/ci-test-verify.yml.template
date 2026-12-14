@@ -2,7 +2,7 @@
 # Triggered automatically on push to default branch and on merge requests targeting it.
 # Can be started manually via "Build > Pipelines > Run pipeline" (with `NUXT_SPEC_UPDATE_BASELINES` left as `false`).
 # Uses pnpm - the pnpm store is cached so subsequent `pnpm install` runs reuse downloaded deps.
-# Set NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS=true to also keep artifacts from successful runs.
+# Test results are attached according to NUXT_SPEC_CI_ATTACH_RESULTS (always, failed, never; default: failed).
 
 .ci-test-verify-template:
   stage: test
@@ -27,6 +27,13 @@
     - pnpm store prune --store-dir "$PNPM_STORE_DIR"
   script:
     - pnpm test
+
+ci-test-verify:
+  extends: .ci-test-verify-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_ATTACH_RESULTS != "always" && $NUXT_SPEC_CI_ATTACH_RESULTS != "never"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_ATTACH_RESULTS != "always" && $NUXT_SPEC_CI_ATTACH_RESULTS != "never"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true" && $NUXT_SPEC_CI_ATTACH_RESULTS != "always" && $NUXT_SPEC_CI_ATTACH_RESULTS != "never"'
   artifacts:
     name: ci-test-report-$CI_PIPELINE_ID
     when: on_failure
@@ -39,18 +46,27 @@
       - node_modules/**/*
       - .pnpm-store/**/*
 
-ci-test-verify:
+ci-test-verify-always:
   extends: .ci-test-verify-template
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS != "true"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS != "true"'
-    - if: '$CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true" && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS != "true"'
-
-ci-test-verify-with-success-artifacts:
-  extends: .ci-test-verify-template
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS == "true"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS == "true"'
-    - if: '$CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true" && $NUXT_SPEC_CI_UPLOAD_SUCCESSFUL_ARTIFACTS == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_ATTACH_RESULTS == "always"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_ATTACH_RESULTS == "always"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true" && $NUXT_SPEC_CI_ATTACH_RESULTS == "always"'
   artifacts:
+    name: ci-test-report-$CI_PIPELINE_ID
     when: always
+    expire_in: 14 days
+    paths:
+      - test/__reports__/
+      - "**/__current__/"
+      - .vitest/attachments/
+    exclude:
+      - node_modules/**/*
+      - .pnpm-store/**/*
+
+ci-test-verify-never:
+  extends: .ci-test-verify-template
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_ATTACH_RESULTS == "never"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH && $NUXT_SPEC_CI_ATTACH_RESULTS == "never"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $NUXT_SPEC_UPDATE_BASELINES != "true" && $NUXT_SPEC_CI_ATTACH_RESULTS == "never"'
