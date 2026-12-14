@@ -1,5 +1,9 @@
 # Installation
 
+## Requirements
+
+Nuxt Spec requires Node.js `>=22.13.0`. Its CLI uses `elrh-cosca`, which relies on the `styleText` function to color terminal output. Node.js 22.13.0 is the minimum version that supports this function.
+
 ## From CLI
 
 Nuxt Spec comes with a lightweight CLI tool `nuxt-spec-cli` that can help you:
