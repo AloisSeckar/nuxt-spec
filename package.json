@@ -2,29 +2,13 @@
   "name": "nuxt-spec",
   "version": "0.4.3",
   "description": "Test-pack layer for Nuxt Applications",
+  "homepage": "https://nuxt-spec.netlify.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AloisSeckar/nuxt-spec.git"
   },
   "license": "MIT",
   "type": "module",
-  "main": "./nuxt.config.ts",
-  "scripts": {
-    "analyze": "nuxt analyze",
-    "eslint": "eslint .",
-    "typecheck": "nuxi typecheck",
-    "build": "nuxt build",
-    "dev": "nuxt dev",
-    "generate": "nuxt generate",
-    "prepublishOnly": "node scripts/prepublish-check.js",
-    "preview": "nuxt preview",
-    "release": "node scripts/release.js",
-    "start": "nuxt start",
-    "test": "vitest run",
-    "test-u": "vitest run -u",
-    "test-c": "vitest run --coverage",
-    "test-i": "vitest"
-  },
   "exports": {
     ".": "./nuxt.config.ts",
     "./config": {
@@ -42,6 +26,7 @@
       "default": "./app/components/index.ts"
     }
   },
+  "main": "./nuxt.config.ts",
   "files": [
     "app",
     "config",
@@ -51,6 +36,22 @@
     "nuxt.config.ts",
     "CHANGELOG.md"
   ],
+  "scripts": {
+    "analyze": "nuxt analyze",
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "eslint": "eslint .",
+    "generate": "nuxt generate",
+    "prepublishOnly": "node scripts/prepublish-check.js",
+    "preview": "nuxt preview",
+    "release": "node scripts/release.js",
+    "start": "nuxt start",
+    "test": "vitest run",
+    "test-c": "vitest run --coverage",
+    "test-i": "vitest",
+    "test-u": "vitest run -u",
+    "typecheck": "nuxi typecheck"
+  },
   "dependencies": {
     "@nuxt/devtools": "4.3.0",
     "@nuxt/eslint": "~1.17.0",

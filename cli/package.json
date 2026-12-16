@@ -2,17 +2,14 @@
   "name": "nuxt-spec-cli",
   "version": "0.4.3",
   "description": "CLI tool for setting up and maintaining Nuxt Spec in Nuxt Applications",
+  "homepage": "https://nuxt-spec.netlify.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AloisSeckar/nuxt-spec.git",
     "directory": "cli"
   },
-  "homepage": "https://nuxt-spec.netlify.app/",
   "license": "MIT",
   "type": "module",
-  "scripts": {
-    "prepublishOnly": "node ../scripts/prepublish-check.js"
-  },
   "bin": {
     "nuxt-spec-cli": "nuxt-spec.js"
   },
@@ -21,6 +18,9 @@
     "commands",
     "helpers"
   ],
+  "scripts": {
+    "prepublishOnly": "node ../scripts/prepublish-check.js"
+  },
   "dependencies": {
     "elrh-cosca": "0.6.0"
   },
